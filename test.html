@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Dragon Ball Test</title>
+    <style>
+        .tower {
+            width: 200px;
+            height: 350px;
+            border: 2px solid red;
+            position: relative;
+            margin: 20px;
+            display: flex;
+            flex-direction: column-reverse;
+            align-items: center;
+        }
+        
+        .dragon-ball {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: gold;
+            border: 3px solid orange;
+            margin: 2px;
+        }
+        
+        .drop-zone {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,255,0,0.1);
+            z-index: 1;
+        }
+    </style>
+</head>
+<body>
+    <div class="tower" id="tower1">
+        <div class="drop-zone"></div>
+    </div>
+    
+    <script>
+        console.log('Starting test...');
+        const tower = document.getElementById('tower1');
+        const dropZone = tower.querySelector('.drop-zone');
+        
+        for (let i = 1; i <= 3; i++) {
+            const ball = document.createElement('div');
+            ball.className = 'dragon-ball';
+            ball.textContent = i;
+            console.log('Adding ball', i);
+            tower.insertBefore(ball, dropZone);
+        }
+        
+        console.log('Tower children:', tower.children.length);
+    </script>
+</body>
+</html>

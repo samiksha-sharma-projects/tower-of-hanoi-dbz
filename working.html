@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dragon Ball Z - Tower of Hanoi</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #ff8c00 0%, #ff4500 25%, #1e90ff 75%, #00ced1 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .title {
+            font-size: 3em;
+            color: #ffd700;
+            text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.5);
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .game-info {
+            color: white;
+            font-size: 1.2em;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .towers-container {
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            gap: 50px;
+            margin: 40px 0;
+        }
+
+        .tower {
+            width: 200px;
+            min-height: 300px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+        }
+
+        .tower-label {
+            color: #ffd700;
+            font-weight: bold;
+            font-size: 1.1em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.7);
+        }
+
+        .tower-pole {
+            width: 10px;
+            height: 250px;
+            background: linear-gradient(180deg, #696969, #2f4f4f);
+            border-radius: 5px;
+            position: absolute;
+            top: 40px;
+            z-index: 1;
+        }
+
+        .tower-base {
+            width: 160px;
+            height: 20px;
+            background: linear-gradient(45deg, #8b4513, #a0522d);
+            border-radius: 10px;
+            position: absolute;
+            bottom: 0;
+            z-index: 1;
+        }
+
+        .balls-stack {
+            display: flex;
+            flex-direction: column-reverse;
+            align-items: center;
+            position: absolute;
+            bottom: 20px;
+            z-index: 10;
+        }
+
+        .dragon-ball {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, #ffd700, #ff8c00);
+            border: 3px solid #ff4500;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: grab;
+            margin-bottom: 2px;
+            position: relative;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3), 0 0 15px rgba(255, 215, 0, 0.5);
+            transition: transform 0.2s ease;
+        }
+
+        .dragon-ball:hover {
+            transform: scale(1.1);
+        }
+
+        .dragon-ball:active {
+            cursor: grabbing;
+        }
+
+        .dragon-ball.dragging {
+            opacity: 0.8;
+            z-index: 1000;
+        }
+
+        .star {
+            color: #ff4500;
+            font-size: 8px;
+            position: absolute;
+            font-weight: bold;
+        }
+
+        .dragon-ball-1 { width: 45px; height: 45px; }
+        .dragon-ball-2 { width: 50px; height: 50px; }
+        .dragon-ball-3 { width: 55px; height: 55px; }
+        .dragon-ball-4 { width: 60px; height: 60px; }
+        .dragon-ball-5 { width: 65px; height: 65px; }
+        .dragon-ball-6 { width: 70px; height: 70px; }
+        .dragon-ball-7 { width: 75px; height: 75px; }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .btn {
+            background: linear-gradient(45deg, #ff8c00, #ff4500);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(255, 140, 0, 0.4);
+        }
+
+        .stats {
+            color: white;
+            text-align: center;
+            font-size: 1.1em;
+            margin-bottom: 20px;
+        }
+
+        .victory {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+        }
+
+        .victory-content {
+            background: linear-gradient(135deg, #ffd700, #ff8c00);
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            color: #333;
+            border: 3px solid #ff4500;
+        }
+
+        .victory h2 {
+            font-size: 2.5em;
+            margin-bottom: 15px;
+        }
+
+        .shenron {
+            font-size: 4em;
+            margin: 15px 0;
+        }
+    </style>
+</head>
+<body>
+    <h1 class="title">🐉 Dragon Ball Z Tower of Hanoi 🐉</h1>
+    <div class="game-info">Move all Dragon Balls to Shenron's Realm!</div>
+    
+    <div class="stats">
+        <span>Moves: <span id="moves">0</span></span>
+        <span style="margin-left: 30px;">Difficulty: 
+            <select id="difficulty" style="background: #333; color: #ffd700; border: 1px solid #ffd700; padding: 5px;">
+                <option value="3">3 Balls</option>
+                <option value="4">4 Balls</option>
+                <option value="5" selected>5 Balls</option>
+            </select>
+        </span>
+    </div>
+
+    <div class="towers-container">
+        <div class="tower" data-tower="0">
+            <div class="tower-label">Planet Namek</div>
+            <div class="tower-pole"></div>
+            <div class="tower-base"></div>
+            <div class="balls-stack" id="tower-0"></div>
+        </div>
+        
+        <div class="tower" data-tower="1">
+            <div class="tower-label">Earth</div>
+            <div class="tower-pole"></div>
+            <div class="tower-base"></div>
+            <div class="balls-stack" id="tower-1"></div>
+        </div>
+        
+        <div class="tower" data-tower="2">
+            <div class="tower-label">Shenron's Realm</div>
+            <div class="tower-pole"></div>
+            <div class="tower-base"></div>
+            <div class="balls-stack" id="tower-2"></div>
+        </div>
+    </div>
+
+    <div class="controls">
+        <button class="btn" onclick="game.newGame()">New Game</button>
+        <button class="btn" onclick="game.reset()">Reset</button>
+    </div>
+
+    <div class="victory" id="victory">
+        <div class="victory-content">
+            <h2>VICTORY!</h2>
+            <div class="shenron">🐉</div>
+            <p>Shenron has been summoned!</p>
+            <p>Moves: <span id="finalMoves">0</span></p>
+            <button class="btn" onclick="game.closeVictory()">Make Another Wish</button>
+        </div>
+    </div>
+
+    <script>
+        class DragonBallGame {
+            constructor() {
+                this.towers = [[], [], []];
+                this.moves = 0;
+                this.difficulty = 5;
+                this.draggedElement = null;
+                this.draggedFromTower = null;
+                
+                this.setupEvents();
+                this.newGame();
+            }
+            
+            setupEvents() {
+                document.getElementById('difficulty').addEventListener('change', (e) => {
+                    this.difficulty = parseInt(e.target.value);
+                    this.newGame();
+                });
+                
+                // Add drop events to towers
+                for (let i = 0; i < 3; i++) {
+                    const tower = document.querySelector(`[data-tower="${i}"]`);
+                    tower.addEventListener('dragover', (e) => e.preventDefault());
+                    tower.addEventListener('drop', (e) => this.handleDrop(e, i));
+                }
+            }
+            
+            newGame() {
+                this.reset();
+                this.createBalls();
+                console.log('Game started with', this.difficulty, 'balls');
+            }
+            
+            reset() {
+                this.towers = [[], [], []];
+                this.moves = 0;
+                this.updateMoves();
+                this.clearTowers();
+            }
+            
+            clearTowers() {
+                for (let i = 0; i < 3; i++) {
+                    document.getElementById(`tower-${i}`).innerHTML = '';
+                }
+            }
+            
+            createBalls() {
+                for (let size = this.difficulty; size >= 1; size--) {
+                    const ball = this.createBall(size);
+                    this.towers[0].push(size);
+                    document.getElementById('tower-0').appendChild(ball);
+                }
+                console.log('Created', this.difficulty, 'balls on tower 0');
+            }
+            
+            createBall(stars) {
+                const ball = document.createElement('div');
+                ball.className = `dragon-ball dragon-ball-${stars}`;
+                ball.draggable = true;
+                ball.dataset.stars = stars;
+                
+                // Add stars
+                for (let i = 0; i < stars; i++) {
+                    const star = document.createElement('div');
+                    star.className = 'star';
+                    star.textContent = '★';
+                    
+                    const angle = (360 / stars) * i;
+                    const radius = 12;
+                    const x = Math.cos(angle * Math.PI / 180) * radius;
+                    const y = Math.sin(angle * Math.PI / 180) * radius;
+                    
+                    star.style.left = `calc(50% + ${x}px)`;
+                    star.style.top = `calc(50% + ${y}px)`;
+                    star.style.transform = 'translate(-50%, -50%)';
+                    
+                    ball.appendChild(star);
+                }
+                
+                ball.addEventListener('dragstart', (e) => this.startDrag(e));
+                ball.addEventListener('dragend', (e) => this.endDrag(e));
+                
+                return ball;
+            }
+            
+            startDrag(e) {
+                const ball = e.target;
+                const towerIndex = this.findTowerIndex(ball);
+                
+                // Only allow dragging top ball
+                if (!this.isTopBall(ball, towerIndex)) {
+                    e.preventDefault();
+                    return;
+                }
+                
+                this.draggedElement = ball;
+                this.draggedFromTower = towerIndex;
+                ball.classList.add('dragging');
+                
+                e.dataTransfer.effectAllowed = 'move';
+                e.dataTransfer.setData('text/html', ball.outerHTML);
+            }
+            
+            endDrag(e) {
+                e.target.classList.remove('dragging');
+            }
+            
+            handleDrop(e, targetTower) {
+                e.preventDefault();
+                
+                if (!this.draggedElement) return;
+                
+                const draggedStars = parseInt(this.draggedElement.dataset.stars);
+                
+                if (this.isValidMove(draggedStars, targetTower)) {
+                    this.makeMove(this.draggedFromTower, targetTower);
+                }
+                
+                this.draggedElement = null;
+                this.draggedFromTower = null;
+            }
+            
+            findTowerIndex(ball) {
+                for (let i = 0; i < 3; i++) {
+                    if (document.getElementById(`tower-${i}`).contains(ball)) {
+                        return i;
+                    }
+                }
+                return -1;
+            }
+            
+            isTopBall(ball, towerIndex) {
+                const stack = document.getElementById(`tower-${towerIndex}`);
+                return stack.lastElementChild === ball;
+            }
+            
+            isValidMove(draggedStars, targetTower) {
+                if (this.towers[targetTower].length === 0) return true;
+                
+                const topBallStars = this.towers[targetTower][this.towers[targetTower].length - 1];
+                return draggedStars < topBallStars;
+            }
+            
+            makeMove(fromTower, toTower) {
+                // Update data
+                const ball = this.towers[fromTower].pop();
+                this.towers[toTower].push(ball);
+                
+                // Update DOM
+                const ballElement = document.getElementById(`tower-${fromTower}`).lastElementChild;
+                document.getElementById(`tower-${toTower}`).appendChild(ballElement);
+                
+                this.moves++;
+                this.updateMoves();
+                
+                if (this.checkWin()) {
+                    this.showVictory();
+                }
+            }
+            
+            checkWin() {
+                return this.towers[2].length === this.difficulty;
+            }
+            
+            updateMoves() {
+                document.getElementById('moves').textContent = this.moves;
+            }
+            
+            showVictory() {
+                document.getElementById('finalMoves').textContent = this.moves;
+                document.getElementById('victory').style.display = 'flex';
+            }
+            
+            closeVictory() {
+                document.getElementById('victory').style.display = 'none';
+                this.newGame();
+            }
+        }
+        
+        // Start the game
+        const game = new DragonBallGame();
+    </script>
+</body>
+</html>
